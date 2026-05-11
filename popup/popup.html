@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FB Auto Poster</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="8" fill="#1877F2"/>
+          <path d="M18.5 14H15.5V22H12V14H10V11H12V9.5C12 7.57 13.07 6 15.5 6H18V9H16.5C15.95 9 15.5 9.22 15.5 10V11H18L18.5 14Z" fill="white"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-main">FB Auto Poster</span>
+        <span class="logo-sub">פרסום אוטומטי</span>
+      </div>
+    </div>
+    <div class="header-status">
+      <span class="status-dot" id="statusDot"></span>
+      <span class="status-text" id="statusText">לא פעיל</span>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="post">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+      יצירת פוסט
+    </button>
+    <button class="tab-btn" data-tab="groups">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      קבוצות
+    </button>
+    <button class="tab-btn" data-tab="schedule">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+      תזמון
+    </button>
+    <button class="tab-btn" data-tab="dashboard">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+      לוח בקרה
+    </button>
+    <button class="tab-btn" data-tab="cloud">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+      שרת ענן
+    </button>
+  </nav>
+
+  <!-- Tab Content -->
+  <main class="content">
+
+    <!-- Tab: Post -->
+    <section class="tab-panel active" id="tab-post">
+      <div class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/></svg>
+        יצירת פוסט חדש
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">תוכן הפוסט</label>
+        <textarea id="postText" class="textarea" placeholder="כתוב את הפוסט שלך כאן...&#10;&#10;ניתן להשתמש ב-{שם_קבוצה} להתאמה אישית" rows="6"></textarea>
+        <div class="char-count"><span id="charCount">0</span> / 63,206 תווים</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">מדיה</label>
+        <div class="media-upload" id="mediaUpload">
+          <input type="file" id="mediaInput" accept="image/*,video/*" multiple hidden />
+          <div class="media-placeholder" id="mediaPlaceholder">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" opacity="0.4"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+            <span>לחץ להוספת תמונה או סרטון</span>
+            <span class="media-hint">PNG, JPG, GIF, MP4 — עד 10 קבצים</span>
+          </div>
+          <div class="media-preview" id="mediaPreview" hidden></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">תצוגה מקדימה</label>
+        <div class="post-preview" id="postPreview">
+          <div class="preview-header">
+            <div class="preview-avatar"></div>
+            <div>
+              <div class="preview-name">שם משתמש</div>
+              <div class="preview-meta">קבוצה · עכשיו</div>
+            </div>
+          </div>
+          <div class="preview-body" id="previewBody">
+            <span class="preview-empty">הפוסט יופיע כאן...</span>
+          </div>
+          <div class="preview-images" id="previewImages"></div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="savePostBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+        שמור פוסט
+      </button>
+    </section>
+
+    <!-- Tab: Groups -->
+    <section class="tab-panel" id="tab-groups">
+      <div class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3z"/></svg>
+        ניהול קבוצות
+      </div>
+
+      <div class="search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="search-icon"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input type="text" id="groupSearch" class="search-input" placeholder="חפש קבוצה..." />
+      </div>
+
+      <div class="add-group-form">
+        <input type="text" id="newGroupName" class="input" placeholder="שם הקבוצה" />
+        <input type="text" id="newGroupUrl" class="input" placeholder="קישור לקבוצה (facebook.com/groups/...)" />
+        <button class="btn btn-secondary" id="addGroupBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          הוסף קבוצה
+        </button>
+      </div>
+
+      <div class="groups-actions">
+        <button class="btn btn-ghost btn-sm" id="selectAllBtn">בחר הכל</button>
+        <button class="btn btn-ghost btn-sm" id="deselectAllBtn">בטל הכל</button>
+        <span class="selected-count"><span id="selectedCount">0</span> נבחרו</span>
+      </div>
+
+      <div class="groups-list" id="groupsList">
+        <div class="empty-state">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" opacity="0.3"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3z"/></svg>
+          <p>אין קבוצות שמורות</p>
+          <p class="empty-hint">הוסף קבוצות בעזרת הטופס למעלה</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab: Schedule -->
+    <section class="tab-panel" id="tab-schedule">
+      <div class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2z"/></svg>
+        הגדרות תזמון
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">סוג תזמון</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="scheduleType" value="once" id="schedOnce" />
+            <span class="radio-custom"></span>
+            <span>חד פעמי</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="scheduleType" value="recurring" id="schedRecurring" checked />
+            <span class="radio-custom"></span>
+            <span>חוזר</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group" id="onceGroup" style="display:none">
+        <label class="form-label">תאריך ושעה</label>
+        <input type="datetime-local" id="scheduleDateTime" class="input" />
+      </div>
+
+      <div class="form-group" id="recurringGroup">
+        <label class="form-label">ימים בשבוע</label>
+        <div class="days-grid">
+          <label class="day-chip"><input type="checkbox" value="0" /><span>א׳</span></label>
+          <label class="day-chip"><input type="checkbox" value="1" /><span>ב׳</span></label>
+          <label class="day-chip"><input type="checkbox" value="2" /><span>ג׳</span></label>
+          <label class="day-chip"><input type="checkbox" value="3" /><span>ד׳</span></label>
+          <label class="day-chip"><input type="checkbox" value="4" /><span>ה׳</span></label>
+          <label class="day-chip"><input type="checkbox" value="5" /><span>ו׳</span></label>
+          <label class="day-chip"><input type="checkbox" value="6" /><span>ש׳</span></label>
+        </div>
+
+        <label class="form-label mt">שעת פרסום</label>
+        <input type="time" id="scheduleTime" class="input" value="09:00" />
+
+        <label class="form-label mt">תדירות</label>
+        <select id="scheduleFreq" class="input select">
+          <option value="daily">כל יום שנבחר</option>
+          <option value="weekly">שבועי</option>
+          <option value="biweekly">כל שבועיים</option>
+          <option value="monthly">חודשי</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">השהייה בין קבוצות</label>
+        <div class="range-row">
+          <input type="range" id="delayRange" min="5" max="120" value="15" class="range" />
+          <span class="range-val"><span id="delayVal">15</span> שניות</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="toggle-label">
+          <span>פרסם אקראי בתוך חלון שעה</span>
+          <label class="toggle">
+            <input type="checkbox" id="randomizeTime" />
+            <span class="toggle-slider"></span>
+          </label>
+        </label>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="saveScheduleBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4z"/></svg>
+        שמור תזמון והפעל
+      </button>
+    </section>
+
+    <!-- Tab: Dashboard -->
+    <section class="tab-panel" id="tab-dashboard">
+      <div class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        לוח בקרה
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">סה״כ פרסומים</div>
+        </div>
+        <div class="stat-card stat-success">
+          <div class="stat-value" id="statSuccess">0</div>
+          <div class="stat-label">הצליחו</div>
+        </div>
+        <div class="stat-card stat-error">
+          <div class="stat-value" id="statFailed">0</div>
+          <div class="stat-label">נכשלו</div>
+        </div>
+        <div class="stat-card stat-pending">
+          <div class="stat-value" id="statPending">0</div>
+          <div class="stat-label">ממתינים</div>
+        </div>
+      </div>
+
+      <div class="dashboard-actions">
+        <button class="btn btn-secondary btn-sm" id="pauseAllBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          עצור הכל
+        </button>
+        <button class="btn btn-ghost btn-sm" id="clearDoneBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+          נקה שהושלמו
+        </button>
+      </div>
+
+      <div class="posts-list" id="postsList">
+        <div class="empty-state">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" opacity="0.3"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          <p>אין פרסומים מתוזמנים</p>
+          <p class="empty-hint">צור פוסט חדש ותזמן אותו</p>
+        </div>
+      </div>
+
+      <div class="log-section">
+        <div class="log-header">
+          <span>יומן פעולות</span>
+          <button class="btn btn-ghost btn-xs" id="clearLogBtn">נקה</button>
+        </div>
+        <div class="log-body" id="logBody">
+          <div class="log-entry log-info">המערכת מוכנה לפעולה</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+    <!-- Tab: Cloud Server -->
+    <section class="tab-panel" id="tab-cloud">
+      <div class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+        הגדרות שרת ענן
+      </div>
+
+      <!-- Connection Status Banner -->
+      <div class="cloud-banner" id="cloudBanner">
+        <div class="cloud-banner-icon" id="cloudBannerIcon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+        </div>
+        <div class="cloud-banner-text">
+          <div class="cloud-banner-title" id="cloudBannerTitle">לא מחובר לשרת</div>
+          <div class="cloud-banner-sub" id="cloudBannerSub">הגדר כתובת שרת ו-API Key</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="testConnectionBtn">בדוק</button>
+      </div>
+
+      <!-- Server Settings -->
+      <div class="form-group">
+        <label class="form-label">כתובת השרת</label>
+        <input type="url" id="serverUrl" class="input" placeholder="https://fb-auto-poster.onrender.com" />
+        <div class="input-hint">הכתובת שתקבל מ-Render / Railway לאחר ה-deploy</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">API Key</label>
+        <div class="password-wrap">
+          <input type="password" id="apiKey" class="input" placeholder="הכנס את המפתח הסודי" />
+          <button class="toggle-password" id="toggleApiKey" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+          </button>
+        </div>
+        <div class="input-hint">נמצא בהגדרות הסביבה של Render תחת <code>API_KEY</code></div>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="saveServerBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4z"/></svg>
+        שמור הגדרות
+      </button>
+
+      <!-- Facebook Cookies -->
+      <div class="divider"><span>אימות פייסבוק</span></div>
+
+      <div class="cookie-status" id="cookieStatus">
+        <div class="cookie-icon">🍪</div>
+        <div class="cookie-info">
+          <div class="cookie-title" id="cookieTitle">Cookies לא נשלחו</div>
+          <div class="cookie-sub" id="cookieSub">השרת צריך את ה-session שלך כדי לפרסם</div>
+        </div>
+      </div>
+
+      <button class="btn btn-secondary btn-full" id="sendCookiesBtn" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+        שלח Cookies לשרת
+      </button>
+      <div class="input-hint" style="text-align:center; margin-top:6px;">
+        מעביר רק את session הפייסבוק — לא שם משתמש או סיסמה
+      </div>
+
+      <!-- Deploy Guide -->
+      <div class="divider"><span>מדריך הפצה מהיר</span></div>
+      <div class="deploy-steps">
+        <div class="deploy-step">
+          <div class="step-num">1</div>
+          <div class="step-text">העלה את תיקיית <code>server/</code> ל-GitHub</div>
+        </div>
+        <div class="deploy-step">
+          <div class="step-num">2</div>
+          <div class="step-text">צור שירות חדש ב-<strong>render.com</strong> → Web Service → Docker</div>
+        </div>
+        <div class="deploy-step">
+          <div class="step-num">3</div>
+          <div class="step-text">הוסף Disk בנתיב <code>/app/data</code> (לשמירת נתונים)</div>
+        </div>
+        <div class="deploy-step">
+          <div class="step-num">4</div>
+          <div class="step-text">העתק את ה-<code>API_KEY</code> מהגדרות הסביבה לכאן</div>
+        </div>
+        <div class="deploy-step">
+          <div class="step-num">5</div>
+          <div class="step-text">לחץ "שלח Cookies לשרת" — ואתה מוכן!</div>
+        </div>
+      </div>
+    </section>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
